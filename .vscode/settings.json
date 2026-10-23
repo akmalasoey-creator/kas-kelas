@@ -1,0 +1,15 @@
+{
+  "files": {
+    "associations": {
+      "*.gs": "javascript"
+    }
+  },
+  "javascript": {
+    "validate": {
+      "enable": false
+    }
+  },
+  "eslint": {
+    "validate": false
+  }
+}

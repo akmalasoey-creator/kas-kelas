@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="0.55" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="20" y1="40" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef2ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Roof / home chevron -->
+  <path d="M14 46 L60 14 L106 46" stroke="url(#g1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Wallet body -->
+  <rect x="20" y="48" width="80" height="54" rx="14" fill="url(#g1)"/>
+
+  <!-- Card slot line -->
+  <rect x="20" y="62" width="80" height="6" fill="#ffffff" fill-opacity="0.28"/>
+
+  <!-- Coin -->
+  <circle cx="78" cy="84" r="17" fill="url(#g2)" stroke="url(#g1)" stroke-width="3"/>
+  <!-- Rupiah symbol -->
+  <text x="78" y="92" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="22" fill="#3b82f6">Rp</text>
+
+  <!-- Small sparkles -->
+  <circle cx="34" cy="58" r="2.5" fill="#ffffff" fill-opacity="0.85"/>
+  <circle cx="44" cy="58" r="2.5" fill="#ffffff" fill-opacity="0.55"/>
+</svg>

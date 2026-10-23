@@ -1,0 +1,195 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+/* ====== Design Tokens ====== */
+:root {
+  --casa-primary: #f5f5fa;
+  --casa-primary-light: #818cf8;
+  --casa-accent: #14b8a6;
+  --casa-accent-light: #5eead4;
+  --casa-surface: #f8fafc;
+  --casa-sidebar: #f1f3f7;
+}
+
+/* ====== Login scene animations ====== */
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50%      { transform: translateY(-24px) translateX(12px); }
+}
+@keyframes float-rev {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50%      { transform: translateY(28px) translateX(-16px); }
+}
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50%      { opacity: 0.55; transform: scale(1.08); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.6); }
+  50%      { opacity: 1;  transform: scale(1.15); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+.animate-float-slow { animation: float-slow 10s ease-in-out infinite; }
+.animate-float-rev  { animation: float-rev  12s ease-in-out infinite; }
+.animate-pulse-soft { animation: pulse-soft 6s  ease-in-out infinite; }
+.animate-shake      { animation: shake 0.5s ease-in-out; }
+
+/* ====== Moving light / aurora ====== */
+@keyframes aurora-a {
+  0%   { transform: translate(0,0)       scale(1);    opacity: .55; }
+  33%  { transform: translate(40px,-60px) scale(1.15); opacity: .7;  }
+  66%  { transform: translate(-30px,30px) scale(0.95); opacity: .45; }
+  100% { transform: translate(0,0)       scale(1);    opacity: .55; }
+}
+@keyframes aurora-b {
+  0%   { transform: translate(0,0)       scale(1);    opacity: .45; }
+  50%  { transform: translate(-50px,40px) scale(1.2);  opacity: .6;  }
+  100% { transform: translate(0,0)       scale(1);    opacity: .45; }
+}
+@keyframes aurora-c {
+  0%   { transform: translate(0,0)       scale(1);    opacity: .4;  }
+  50%  { transform: translate(30px,-40px) scale(1.1);  opacity: .6;  }
+  100% { transform: translate(0,0)       scale(1);    opacity: .4;  }
+}
+.animate-aurora-a { animation: aurora-a 14s ease-in-out infinite; }
+.animate-aurora-b { animation: aurora-b 16s ease-in-out infinite; }
+.animate-aurora-c { animation: aurora-c 12s ease-in-out infinite; }
+
+/* Vertical light beams that sweep across the screen */
+@keyframes beam-sweep {
+  0%, 100% { transform: translateX(-30%); opacity: 0;   }
+  20%      { opacity: .5;                 }
+  50%      { transform: translateX(30%);  opacity: .8;  }
+  80%      { opacity: .5;                 }
+}
+.light-beam {
+  position: absolute;
+  top: -10%;
+  width: 140px;
+  height: 120%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(129, 140, 248, 0.25) 40%,
+    rgba(45, 212, 191, 0.25) 60%,
+    transparent 100%
+  );
+  filter: blur(24px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: beam-sweep 7s ease-in-out infinite;
+}
+
+/* Horizontal scan line */
+@keyframes scan {
+  0%   { top: -5%;  opacity: 0; }
+  15%  { opacity: .6; }
+  85%  { opacity: .6; }
+  100% { top: 105%; opacity: 0; }
+}
+.scan-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(165, 180, 252, 0.5), rgba(94, 234, 212, 0.5), transparent);
+  pointer-events: none;
+  animation: scan 6s linear infinite;
+}
+
+/* Card light sweep — diagonal light running across the glass card */
+@keyframes card-sweep {
+  0%   { transform: translateX(-120%) skewX(-18deg); }
+  55%  { transform: translateX(120%)  skewX(-18deg); }
+  100% { transform: translateX(120%)  skewX(-18deg); }
+}
+.card-sweep {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.10) 45%,
+    rgba(165, 180, 252, 0.18) 50%,
+    rgba(255, 255, 255, 0.10) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: card-sweep 5s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+.star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.6);
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+/* Variant sparkle untuk background terang */
+.star-light {
+  background: rgba(99, 102, 241, 0.7);
+  box-shadow: 0 0 8px 2px rgba(129, 140, 248, 0.45);
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 50%, #ecfdf5 100%);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.3); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
+
+/* Premium card entrance */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-card-in { animation: card-in 0.4s ease-out; }
+
+/* Table row hover transition */
+.table-row { transition: background-color 0.15s ease; }
+.table-row:hover { background-color: rgba(99, 102, 241, 0.04); }
+
+/* Focus ring premium */
+.focus-ring:focus {
+  outline: none;
+  ring: 4px;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+}
+
+/* Cetak hanya tabel tagihan/matriks */
+@media print {
+  aside,
+  header,
+  .no-print,
+  nav {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .overflow-x-auto {
+    overflow: visible !important;
+  }
+}

@@ -1,0 +1,148 @@
+import React, { useEffect, useState } from 'react';
+import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useToast, PageHeader } from '../components/ui';
+import { Settings, Key, Save, Loader2, AlertTriangle } from 'lucide-react';
+
+export default function SettingsPage() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [settings, setSettings] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState('');
+  const [pw, setPw] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
+
+  const fetchSettings = () => {
+    api.settingsGet().then(setSettings).catch((e) => toast(e.message, 'error'));
+  };
+
+  useEffect(() => { fetchSettings(); }, []);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const before = { ...settings };
+      const res = await api.settingsUpdate(settings);
+      const msg = (res && res.message) ? res.message : 'Pengaturan berhasil disimpan';
+      toast(msg);
+      setSavedMsg(msg);
+      setTimeout(() => setSavedMsg(''), 8000);
+      const affected = ['start_period', 'end_period', 'default_dues_amount'].some(k => String(before[k] ?? '') !== String(settings[k] ?? ''));
+      if (affected) {
+        fetchSettings();
+      }
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleChangePw = async (e) => {
+    e.preventDefault();
+    if (pw.newPassword !== pw.confirmPassword) {
+      toast('Konfirmasi password tidak sama', 'error');
+      return;
+    }
+    if (pw.newPassword.length < 6) {
+      toast('Password baru minimal 6 karakter', 'error');
+      return;
+    }
+    try {
+      await api.changePassword(pw.oldPassword, pw.newPassword);
+      toast('Password berhasil diubah');
+      setPw({ oldPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
+
+  const isSuper = user?.role === 'super_admin';
+
+  const inputCls = "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all disabled:bg-slate-50 disabled:text-slate-400";
+  const labelCls = "text-xs font-semibold text-slate-500 uppercase tracking-wider";
+
+  return (
+    <div className="space-y-6 max-w-2xl animate-card-in">
+      <PageHeader title="Pengaturan" subtitle="Konfigurasi aplikasi kas kelas" />
+
+      <form onSubmit={handleSave} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-5">
+        <h2 className="font-bold text-slate-900 flex items-center gap-2">
+          <Settings size={18} className="text-indigo-500" />
+          Pengaturan Kelas
+          {!isSuper && <span className="text-xs font-normal text-slate-400">(hanya Super Admin)</span>}
+        </h2>
+
+        {!isSuper && (
+          <div className="bg-amber-50 border border-amber-200 text-amber-800 text-sm px-4 py-3.5 rounded-xl flex items-center gap-2.5">
+            <AlertTriangle size={16} className="shrink-0" />
+            Hanya Super Admin yang dapat mengubah pengaturan.
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className={labelCls}>Nama Kelas</label>
+            <input type="text" value={settings.class_name || ''} onChange={(e) => setSettings({ ...settings, class_name: e.target.value })} className={inputCls} disabled={!isSuper} />
+          </div>
+          <div>
+            <label className={labelCls}>Tahun Akademik</label>
+            <input type="text" value={settings.academic_year || ''} onChange={(e) => setSettings({ ...settings, academic_year: e.target.value })} className={inputCls} disabled={!isSuper} />
+          </div>
+          <div>
+            <label className={labelCls}>Nominal Iuran Default (Rp)</label>
+            <input type="number" min="0" value={settings.default_dues_amount ?? ''} onChange={(e) => setSettings({ ...settings, default_dues_amount: e.target.value })} className={inputCls} disabled={!isSuper} />
+          </div>
+          <div>
+            <label className={labelCls}>Saldo Awal (Rp)</label>
+            <input type="number" value={settings.opening_balance ?? ''} onChange={(e) => setSettings({ ...settings, opening_balance: e.target.value })} className={inputCls} disabled={!isSuper} />
+          </div>
+          <div>
+            <label className={labelCls}>Periode Mulai (YYYY-MM)</label>
+            <input type="text" placeholder="2026-09" value={settings.start_period || ''} onChange={(e) => setSettings({ ...settings, start_period: e.target.value })} className={inputCls} disabled={!isSuper} />
+          </div>
+          <div>
+            <label className={labelCls}>Periode Akhir (YYYY-MM)</label>
+            <input type="text" placeholder="2027-06" value={settings.end_period || ''} onChange={(e) => setSettings({ ...settings, end_period: e.target.value })} className={inputCls} disabled={!isSuper} />
+          </div>
+        </div>
+
+        {isSuper && (
+          <>
+            <button type="submit" disabled={saving}
+              className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-violet-500 text-white rounded-xl text-sm font-semibold hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 transition-all">
+              {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Simpan
+            </button>
+            {savedMsg && (
+              <p className="text-xs text-emerald-700 bg-emerald-50 px-4 py-2.5 rounded-lg inline-block">{savedMsg}</p>
+            )}
+          </>
+        )}
+      </form>
+
+      <form onSubmit={handleChangePw} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-5">
+        <h2 className="font-bold text-slate-900 flex items-center gap-2">
+          <Key size={18} className="text-slate-500" /> Ganti Password
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className={labelCls}>Password Lama</label>
+            <input type="password" required value={pw.oldPassword} onChange={(e) => setPw({ ...pw, oldPassword: e.target.value })} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls}>Password Baru</label>
+            <input type="password" required value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls}>Konfirmasi</label>
+            <input type="password" required value={pw.confirmPassword} onChange={(e) => setPw({ ...pw, confirmPassword: e.target.value })} className={inputCls} />
+          </div>
+        </div>
+        <button type="submit" className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 hover:shadow-lg transition-all">
+          Ubah Password
+        </button>
+      </form>
+    </div>
+  );
+}
