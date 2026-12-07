@@ -27,6 +27,11 @@ export function Modal({ open, onClose, title, children, footer, width = 480 }) {
 }
 
 // ---------- Toast ----------
+let toastListeners = [];
+export const showToast = (text, type = 'success') => {
+  toastListeners.forEach((fn) => fn(text, type));
+};
+
 export function Toast({ show, message, type = 'success' }) {
   if (!show) return null;
   const styles = {
@@ -46,17 +51,30 @@ export function Toast({ show, message, type = 'success' }) {
   );
 }
 
-export function useToast() {
+export function ToastContainer() {
   const [msg, setMsg] = useState({ show: false, text: '', type: 'success' });
   const timer = useRef(null);
-  const toast = (text, type = 'success') => {
-    clearTimeout(timer.current);
-    setMsg({ show: true, text, type });
-    timer.current = setTimeout(() => setMsg((m) => ({ ...m, show: false })), 3000);
-  };
+
+  React.useEffect(() => {
+    const handler = (text, type = 'success') => {
+      clearTimeout(timer.current);
+      setMsg({ show: true, text, type });
+      timer.current = setTimeout(() => setMsg((m) => ({ ...m, show: false })), 3500);
+    };
+    toastListeners.push(handler);
+    return () => {
+      toastListeners = toastListeners.filter((fn) => fn !== handler);
+    };
+  }, []);
+
+  return <Toast show={msg.show} message={msg.text} type={msg.type} />;
+}
+
+export function useToast() {
+  const toast = (text, type = 'success') => showToast(text, type);
   return {
-    el: <Toast show={msg.show} message={msg.text} type={msg.type} />,
     toast,
+    el: null,
   };
 }
 

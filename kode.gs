@@ -34,7 +34,7 @@ const CONFIG = {
 
 // Marker versi build — dipakai untuk verifikasi deploy (action: admin.deployInfo)
 // Naikkan angka ini tiap kali mengubah kode agar tahu versi mana yang aktif di server.
-const BUILD_MARKER = 'v4-students-delete';
+const BUILD_MARKER = 'v5-change-password-fix';
 
 // ============================================================
 // NAMA SHEET (PASTIKAN SAMA PERSIS HURUF BESAR/KECILNYA)
@@ -323,6 +323,7 @@ function handleLogin(payload) {
 
   const token = generateToken();
   const tokenData = {
+    id: user[COLUMNS.USERS.ID],
     user_id: user[COLUMNS.USERS.ID],
     username: user[COLUMNS.USERS.USERNAME],
     name: user[COLUMNS.USERS.NAME],
@@ -362,9 +363,12 @@ function handleChangePassword(user, payload) {
     return { success: false, error: 'INVALID_INPUT', message: 'Password baru minimal 6 karakter' };
   }
 
+  const userId = user.id || user.user_id;
+  if (!userId) return { success: false, error: 'UNAUTHORIZED' };
+
   const users = readSheet(SHEET_NAMES.USERS);
-  const userRow = users.find(u => u[COLUMNS.USERS.ID] === user.id);
-  if (!userRow) return { success: false, error: 'USER_NOT_FOUND' };
+  const userRow = users.find(u => u[COLUMNS.USERS.ID] === userId);
+  if (!userRow) return { success: false, error: 'USER_NOT_FOUND', message: 'User tidak ditemukan' };
 
   const hash = hashPassword(oldPassword, userRow[COLUMNS.USERS.SALT]);
   if (hash !== userRow[COLUMNS.USERS.PASSWORD_HASH]) {
@@ -374,12 +378,12 @@ function handleChangePassword(user, payload) {
   const newSalt = generateUUID();
   const newHash = hashPassword(newPassword, newSalt);
 
-  updateRow(SHEET_NAMES.USERS, COLUMNS.USERS.ID, user.id, {
+  updateRow(SHEET_NAMES.USERS, COLUMNS.USERS.ID, userId, {
     [COLUMNS.USERS.PASSWORD_HASH]: newHash,
     [COLUMNS.USERS.SALT]: newSalt
   });
 
-  logAudit(user.id, 'CHANGE_PASSWORD', 'Users', user.id, {});
+  logAudit(userId, 'CHANGE_PASSWORD', 'Users', userId, {});
   return { success: true, data: { message: 'Password berhasil diubah' } };
 }
 
@@ -410,7 +414,9 @@ function validateToken(token) {
   const data = cache.get('token_' + token);
   if (!data) return null;
   try {
-    return JSON.parse(data);
+    const parsed = JSON.parse(data);
+    if (!parsed.id && parsed.user_id) parsed.id = parsed.user_id;
+    return parsed;
   } catch (e) {
     return null;
   }

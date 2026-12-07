@@ -11,6 +11,8 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
   const [pw, setPw] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
+  const [changingPw, setChangingPw] = useState(false);
+  const [pwMsg, setPwMsg] = useState({ text: '', type: '' });
 
   const fetchSettings = () => {
     api.settingsGet().then(setSettings).catch((e) => toast(e.message, 'error'));
@@ -41,20 +43,29 @@ export default function SettingsPage() {
 
   const handleChangePw = async (e) => {
     e.preventDefault();
+    setPwMsg({ text: '', type: '' });
     if (pw.newPassword !== pw.confirmPassword) {
       toast('Konfirmasi password tidak sama', 'error');
+      setPwMsg({ text: 'Konfirmasi password tidak sama', type: 'error' });
       return;
     }
     if (pw.newPassword.length < 6) {
       toast('Password baru minimal 6 karakter', 'error');
+      setPwMsg({ text: 'Password baru minimal 6 karakter', type: 'error' });
       return;
     }
+    setChangingPw(true);
     try {
       await api.changePassword(pw.oldPassword, pw.newPassword);
       toast('Password berhasil diubah');
+      setPwMsg({ text: 'Password berhasil diubah', type: 'success' });
       setPw({ oldPassword: '', newPassword: '', confirmPassword: '' });
+      setTimeout(() => setPwMsg({ text: '', type: '' }), 6000);
     } catch (err) {
       toast(err.message, 'error');
+      setPwMsg({ text: err.message, type: 'error' });
+    } finally {
+      setChangingPw(false);
     }
   };
 
@@ -139,9 +150,21 @@ export default function SettingsPage() {
             <input type="password" required value={pw.confirmPassword} onChange={(e) => setPw({ ...pw, confirmPassword: e.target.value })} className={inputCls} />
           </div>
         </div>
-        <button type="submit" className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 hover:shadow-lg transition-all">
-          Ubah Password
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={changingPw}
+            className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 hover:shadow-lg disabled:opacity-50 transition-all"
+          >
+            {changingPw ? <Loader2 size={16} className="animate-spin" /> : null}
+            {changingPw ? 'Menyimpan...' : 'Ubah Password'}
+          </button>
+          {pwMsg.text && (
+            <p className={`text-xs px-4 py-2.5 rounded-lg inline-block ${pwMsg.type === 'error' ? 'text-rose-700 bg-rose-50' : 'text-emerald-700 bg-emerald-50'}`}>
+              {pwMsg.text}
+            </p>
+          )}
+        </div>
       </form>
     </div>
   );
