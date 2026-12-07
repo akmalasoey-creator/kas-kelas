@@ -3,7 +3,11 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import AppRouter from './AppRouter';
 import { AuthProvider } from './context/AuthContext';
+import { initInstallPrompt, registerServiceWorker } from './pwa';
 import './index.css';
+
+initInstallPrompt();
+registerServiceWorker();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

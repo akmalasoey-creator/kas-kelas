@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ConfirmDialog } from './ui';
+import { InstallAppButton } from './PwaManager';
 
 const nav = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -167,6 +168,7 @@ export default function Layout() {
             <span className="text-sm text-slate-500 hidden sm:block truncate">Halo, <span className="font-bold text-slate-900">{user?.name}</span></span>
           </div>
           <div className="flex items-center gap-2 text-sm text-slate-500 shrink-0">
+            <InstallAppButton />
             <span className="hidden sm:block text-xs font-medium bg-slate-100 px-3 py-1.5 rounded-full">{new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
           </div>
         </header>

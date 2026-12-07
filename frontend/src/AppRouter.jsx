@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { ToastContainer } from './components/ui';
+import { PwaManager } from './components/PwaManager';
 import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
@@ -25,6 +26,7 @@ export default function AppRouter() {
   return (
     <>
       <ToastContainer />
+      <PwaManager />
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/" /> : <LoginPage />} />
         <Route element={user ? <Layout /> : <Navigate to="/login" />}>
