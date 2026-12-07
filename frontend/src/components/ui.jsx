@@ -181,3 +181,7 @@ export function formatDate(iso) {
   const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
 }
+
+export function compareNim(nimA, nimB) {
+  return String(nimA ?? '').localeCompare(String(nimB ?? ''), undefined, { numeric: true, sensitivity: 'base' });
+}

@@ -34,7 +34,7 @@ const CONFIG = {
 
 // Marker versi build — dipakai untuk verifikasi deploy (action: admin.deployInfo)
 // Naikkan angka ini tiap kali mengubah kode agar tahu versi mana yang aktif di server.
-const BUILD_MARKER = 'v5-change-password-fix';
+const BUILD_MARKER = 'v6-sort-students-by-nim';
 
 // ============================================================
 // NAMA SHEET (PASTIKAN SAMA PERSIS HURUF BESAR/KECILNYA)
@@ -503,7 +503,11 @@ function handleListStudents(payload) {
     );
   }
 
-  students.sort((a, b) => (a[COLUMNS.STUDENTS.NAME] || '').localeCompare(b[COLUMNS.STUDENTS.NAME] || ''));
+  students.sort((a, b) => {
+    const nimCmp = compareNim(a[COLUMNS.STUDENTS.NIM], b[COLUMNS.STUDENTS.NIM]);
+    if (nimCmp !== 0) return nimCmp;
+    return String(a[COLUMNS.STUDENTS.NAME] || '').localeCompare(String(b[COLUMNS.STUDENTS.NAME] || ''));
+  });
 
   return { success: true, data: students };
 }
@@ -713,7 +717,13 @@ function handleGenerateBills(user, payload) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    const students = readSheet(SHEET_NAMES.STUDENTS).filter(s => s[COLUMNS.STUDENTS.STATUS] === 'active');
+    const students = readSheet(SHEET_NAMES.STUDENTS)
+    .filter(s => s[COLUMNS.STUDENTS.STATUS] === 'active')
+    .sort((a, b) => {
+      const nimCmp = compareNim(a[COLUMNS.STUDENTS.NIM], b[COLUMNS.STUDENTS.NIM]);
+      if (nimCmp !== 0) return nimCmp;
+      return String(a[COLUMNS.STUDENTS.NAME] || '').localeCompare(String(b[COLUMNS.STUDENTS.NAME] || ''));
+    });
     const existingBills = readSheet(SHEET_NAMES.BILLS);
     const existingKeys = new Set(existingBills.map(b => b[COLUMNS.BILLS.STUDENT_ID] + '_' + b[COLUMNS.BILLS.PERIOD]));
 
@@ -771,7 +781,13 @@ function handleGenerateActiveBills(user, payload) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    const students = readSheet(SHEET_NAMES.STUDENTS).filter(s => s[COLUMNS.STUDENTS.STATUS] === 'active');
+    const students = readSheet(SHEET_NAMES.STUDENTS)
+    .filter(s => s[COLUMNS.STUDENTS.STATUS] === 'active')
+    .sort((a, b) => {
+      const nimCmp = compareNim(a[COLUMNS.STUDENTS.NIM], b[COLUMNS.STUDENTS.NIM]);
+      if (nimCmp !== 0) return nimCmp;
+      return String(a[COLUMNS.STUDENTS.NAME] || '').localeCompare(String(b[COLUMNS.STUDENTS.NAME] || ''));
+    });
     const existingBills = readSheet(SHEET_NAMES.BILLS);
     const existingKeys = new Set(existingBills.map(b => b[COLUMNS.BILLS.STUDENT_ID] + '_' + b[COLUMNS.BILLS.PERIOD]));
 
@@ -872,7 +888,13 @@ function handleBillsMatrix(payload) {
 
   const settings = getSettings();
   const allBills = readSheet(SHEET_NAMES.BILLS);
-  const students = readSheet(SHEET_NAMES.STUDENTS).filter(s => s[COLUMNS.STUDENTS.STATUS] === 'active');
+  const students = readSheet(SHEET_NAMES.STUDENTS)
+    .filter(s => s[COLUMNS.STUDENTS.STATUS] === 'active')
+    .sort((a, b) => {
+      const nimCmp = compareNim(a[COLUMNS.STUDENTS.NIM], b[COLUMNS.STUDENTS.NIM]);
+      if (nimCmp !== 0) return nimCmp;
+      return String(a[COLUMNS.STUDENTS.NAME] || '').localeCompare(String(b[COLUMNS.STUDENTS.NAME] || ''));
+    });
 
   // Kumpulan semua periode (dari tagihan + generated_periods di settings), urut kronologis
   const periodSet = new Set();
@@ -938,9 +960,11 @@ function handleListBills(payload) {
   bills.sort((a, b) => {
     const periodeCompare = (a[COLUMNS.BILLS.PERIOD] || '').localeCompare(b[COLUMNS.BILLS.PERIOD] || '');
     if (periodeCompare !== 0) return periodeCompare;
-    const nameA = (studentMap[a[COLUMNS.BILLS.STUDENT_ID]] || {})[COLUMNS.STUDENTS.NAME] || '';
-    const nameB = (studentMap[b[COLUMNS.BILLS.STUDENT_ID]] || {})[COLUMNS.STUDENTS.NAME] || '';
-    return nameA.localeCompare(nameB);
+    const stuA = studentMap[a[COLUMNS.BILLS.STUDENT_ID]] || {};
+    const stuB = studentMap[b[COLUMNS.BILLS.STUDENT_ID]] || {};
+    const nimCmp = compareNim(stuA[COLUMNS.STUDENTS.NIM], stuB[COLUMNS.STUDENTS.NIM]);
+    if (nimCmp !== 0) return nimCmp;
+    return String(stuA[COLUMNS.STUDENTS.NAME] || '').localeCompare(String(stuB[COLUMNS.STUDENTS.NAME] || ''));
   });
 
   const result = bills.map(b => {
@@ -1631,6 +1655,10 @@ function deleteRow(name, keyColumn, keyValue) {
 // ============================================================
 // UTILITIES
 // ============================================================
+function compareNim(nimA, nimB) {
+  return String(nimA || '').localeCompare(String(nimB || ''), undefined, { numeric: true, sensitivity: 'base' });
+}
+
 function generateUUID() {
   return Utilities.getUuid();
 }

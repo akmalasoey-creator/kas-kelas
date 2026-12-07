@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import { useToast, Badge, PageHeader } from '../components/ui';
+import { useToast, Badge, PageHeader, compareNim } from '../components/ui';
 import { FileBarChart, Grid3x3, Download, Trash2, Plus, Printer, CreditCard, X } from 'lucide-react';
 
 const STATUS_STYLE = {
@@ -41,7 +41,16 @@ export default function BillsPage() {
   const fetchBills = (p) => {
     setLoading(true);
     api.billsList(p ? { period: p } : {})
-      .then(setBills)
+      .then((data) => {
+        const sorted = [...(data || [])].sort((a, b) => {
+          const periodCmp = String(a.period ?? '').localeCompare(String(b.period ?? ''));
+          if (periodCmp !== 0) return periodCmp;
+          const nimCmp = compareNim(a.student_nim, b.student_nim);
+          if (nimCmp !== 0) return nimCmp;
+          return String(a.student_name ?? '').localeCompare(String(b.student_name ?? ''));
+        });
+        setBills(sorted);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   };
@@ -51,7 +60,14 @@ export default function BillsPage() {
   const fetchMatrix = (p) => {
     setMatrixLoading(true);
     api.billsMatrix(p ? { period: p } : {})
-      .then((d) => setMatrix(d))
+      .then((d) => {
+        const rows = [...(d?.rows || [])].sort((a, b) => {
+          const nimCmp = compareNim(a.nim, b.nim);
+          if (nimCmp !== 0) return nimCmp;
+          return String(a.name ?? '').localeCompare(String(b.name ?? ''));
+        });
+        setMatrix({ ...d, rows });
+      })
       .catch(() => {})
       .finally(() => setMatrixLoading(false));
   };

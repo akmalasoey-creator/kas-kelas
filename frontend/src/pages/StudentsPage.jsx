@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { ConfirmDialog, PageHeader, useToast } from '../components/ui';
+import { ConfirmDialog, PageHeader, useToast, compareNim } from '../components/ui';
 import { Users, Search, Plus, X, Trash2 } from 'lucide-react';
 
 export default function StudentsPage() {
@@ -20,7 +20,12 @@ export default function StudentsPage() {
 
   const fetchStudents = () => {
     api.studentsList({ search }).then((data) => {
-      setStudents(data);
+      const sorted = [...(data || [])].sort((a, b) => {
+        const nimCmp = compareNim(a.nim, b.nim);
+        if (nimCmp !== 0) return nimCmp;
+        return String(a.name ?? '').localeCompare(String(b.name ?? ''));
+      });
+      setStudents(sorted);
       setLoading(false);
     });
   };
