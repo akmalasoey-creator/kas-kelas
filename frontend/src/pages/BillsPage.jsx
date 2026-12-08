@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import { useToast, Badge, PageHeader, compareNim } from '../components/ui';
-import { FileBarChart, Grid3x3, Download, Trash2, Plus, Printer, CreditCard, X } from 'lucide-react';
+import { useToast, Modal, PageHeader, compareNim } from '../components/ui';
+import { FileBarChart, Grid3x3, Download, Trash2, Plus, Printer, CreditCard, Loader2 } from 'lucide-react';
 
 const STATUS_STYLE = {
   paid:    { cls: 'bg-emerald-100 text-emerald-700 ring-emerald-200', label: 'Lunas' },
@@ -17,6 +17,7 @@ export default function BillsPage() {
   const [period, setPeriod] = useState('');
   const [paying, setPaying] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [payBusy, setPayBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activePeriods, setActivePeriods] = useState([]);
   const [matrix, setMatrix] = useState({ periods: [], rows: [] });
@@ -124,31 +125,69 @@ export default function BillsPage() {
   };
 
   const openPay = (bill) => {
-    setPaying(bill);
+    const remaining = Math.max(0, (parseFloat(bill.amount_due) || 0) - (parseFloat(bill.amount_paid) || 0));
+    setPaying({
+      ...bill,
+      amount: bill.amount ?? (remaining > 0 ? String(remaining) : ''),
+      date: bill.date || new Date().toISOString().slice(0, 10),
+      description: bill.description || '',
+    });
+    setPreview(null);
+  };
+
+  const closePay = () => {
+    if (payBusy) return;
+    setPaying(null);
     setPreview(null);
   };
 
   const doPreview = async () => {
-    const p = await api.billsPreviewPay({
-      student_id: paying.student_id,
-      amount: parseInt(paying.amount, 10),
-      target_period: paying.period,
-    });
-    setPreview(p);
+    const amt = parseInt(paying?.amount, 10);
+    if (!amt || amt <= 0) {
+      toast('Masukkan nominal pembayaran yang valid', 'error');
+      return;
+    }
+    setPayBusy(true);
+    try {
+      const p = await api.billsPreviewPay({
+        student_id: paying.student_id,
+        amount: amt,
+        target_period: paying.period,
+      });
+      setPreview(p);
+    } catch (e) {
+      toast(e.message, 'error');
+    } finally {
+      setPayBusy(false);
+    }
   };
 
-  const doPay = async () => {
-    await api.billsPay({
-      student_id: paying.student_id,
-      amount: parseInt(paying.amount, 10),
-      target_period: paying.period,
-      date: paying.date || new Date().toISOString().slice(0, 10),
-      description: paying.description,
-    });
-    setPaying(null);
-    setPreview(null);
-    fetchBills(period);
-    if (tab === 'matrix') fetchMatrix(period);
+  const doPay = async (e) => {
+    if (e) e.preventDefault();
+    const amt = parseInt(paying?.amount, 10);
+    if (!amt || amt <= 0) {
+      toast('Masukkan nominal pembayaran yang valid', 'error');
+      return;
+    }
+    setPayBusy(true);
+    try {
+      await api.billsPay({
+        student_id: paying.student_id,
+        amount: amt,
+        target_period: paying.period,
+        date: paying.date || new Date().toISOString().slice(0, 10),
+        description: paying.description,
+      });
+      toast('Pembayaran berhasil disimpan');
+      setPaying(null);
+      setPreview(null);
+      fetchBills(period);
+      if (tab === 'matrix') fetchMatrix(period);
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setPayBusy(false);
+    }
   };
 
   const startEdit = (bill) => {
@@ -445,67 +484,136 @@ export default function BillsPage() {
 
       {tab === 'list' ? ListTable : MatrixTable}
 
-      {/* Pay form */}
-      {paying && (
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-100 p-6 animate-card-in">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-bold text-slate-900 flex items-center gap-2">
-              <CreditCard size={18} className="text-indigo-500" />
-              Bayar / Cicil — {paying.student_name || paying.student_nim} ({paying.period})
-            </h2>
-            <button onClick={() => { setPaying(null); setPreview(null); }}
-              className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 transition-colors">
-              <X size={18} />
+      {/* Pay modal */}
+      <Modal
+        open={!!paying}
+        onClose={closePay}
+        title={
+          <span className="flex items-center gap-2">
+            <CreditCard size={18} className="text-indigo-500 shrink-0" />
+            <span>Bayar / Cicil — {paying?.student_name || paying?.student_nim}</span>
+          </span>
+        }
+        width={520}
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={closePay}
+              disabled={payBusy}
+              className="px-4 py-2.5 border border-slate-200 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-50 disabled:opacity-50 transition-all"
+            >
+              Batal
             </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-            <label className="block">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Nominal cicilan</span>
-              <input
-                type="number" value={paying.amount || ''}
-                onChange={(e) => setPaying({ ...paying, amount: e.target.value })}
-                className="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
-                min="1"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tanggal</span>
-              <input
-                type="date" value={paying.date || ''}
-                onChange={(e) => setPaying({ ...paying, date: e.target.value })}
-                className="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
-              />
-            </label>
-          </div>
-          {preview && (
-            <div className="mb-4 bg-slate-50 rounded-xl p-4 text-sm space-y-1.5">
-              <p className="font-bold text-slate-700">Pratinjau alokasi:</p>
-              {preview.allocations.map((a, i) => (
-                <p key={i} className="text-slate-600">• {a.period}: <span className="font-semibold">{fmt(a.amount)}</span></p>
-              ))}
-              {preview.remaining_unallocated > 0 && (
-                <p className="text-rose-600 font-semibold">Sisa {fmt(preview.remaining_unallocated)} tidak dapat dialokasikan</p>
-              )}
-            </div>
-          )}
-          <div className="flex flex-col sm:flex-row gap-2.5">
-            <button onClick={doPreview}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-700 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 shadow-md transition-all w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={doPreview}
+              disabled={payBusy}
+              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-700 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 disabled:opacity-50 shadow-sm transition-all"
+            >
               <FileBarChart size={15} /> Pratinjau
             </button>
-            {preview && preview.can_pay && (
-              <button onClick={doPay}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl text-sm font-semibold hover:shadow-lg hover:shadow-emerald-500/25 transition-all w-full sm:w-auto">
-                Simpan
-              </button>
-            )}
-            <button onClick={() => { setPaying(null); setPreview(null); }}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-200 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-50 transition-all w-full sm:w-auto">
-              <X size={15} /> Batal
+            <button
+              type="submit"
+              form="bill-pay-form"
+              disabled={payBusy || (preview && !preview.can_pay)}
+              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl text-sm font-semibold hover:shadow-lg hover:shadow-emerald-500/25 disabled:opacity-50 transition-all"
+            >
+              {payBusy ? <Loader2 size={15} className="animate-spin" /> : null}
+              {payBusy ? 'Menyimpan...' : 'Simpan'}
             </button>
-          </div>
-        </div>
-      )}
+          </>
+        }
+      >
+        {paying && (() => {
+          const due = parseFloat(paying.amount_due) || 0;
+          const paid = parseFloat(paying.amount_paid) || 0;
+          const remaining = Math.max(0, due - paid);
+          return (
+            <form id="bill-pay-form" onSubmit={doPay} className="space-y-4">
+              <div className="bg-slate-50 rounded-xl p-3.5 grid grid-cols-3 gap-2 text-xs">
+                <div>
+                  <p className="text-slate-400 font-medium">Periode</p>
+                  <p className="font-bold text-slate-800 mt-0.5">{paying.period}</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 font-medium">Sudah Bayar</p>
+                  <p className="font-bold text-emerald-600 mt-0.5">{fmt(paid)}</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 font-medium">Sisa Tagihan</p>
+                  <p className="font-bold text-rose-600 mt-0.5">{fmt(remaining)}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="block">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Nominal cicilan</span>
+                    {remaining > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPaying({ ...paying, amount: String(remaining) });
+                          setPreview(null);
+                        }}
+                        className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800"
+                      >
+                        Lunasi ({fmt(remaining)})
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="number"
+                    autoFocus
+                    required
+                    min="1"
+                    value={paying.amount || ''}
+                    onChange={(e) => {
+                      setPaying({ ...paying, amount: e.target.value });
+                      setPreview(null);
+                    }}
+                    className="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tanggal</span>
+                  <input
+                    type="date"
+                    required
+                    value={paying.date || ''}
+                    onChange={(e) => setPaying({ ...paying, date: e.target.value })}
+                    className="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                  />
+                </label>
+              </div>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Keterangan (opsional)</span>
+                <input
+                  type="text"
+                  placeholder="Contoh: Transfer BCA / Tunai"
+                  value={paying.description || ''}
+                  onChange={(e) => setPaying({ ...paying, description: e.target.value })}
+                  className="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                />
+              </label>
+
+              {preview && (
+                <div className="bg-slate-50 rounded-xl p-3.5 text-sm space-y-1.5 border border-slate-200/70">
+                  <p className="font-bold text-slate-700 text-xs uppercase tracking-wider">Pratinjau alokasi</p>
+                  {preview.allocations.map((a, i) => (
+                    <p key={i} className="text-slate-600 text-xs">• {a.period}: <span className="font-semibold text-slate-900">{fmt(a.amount)}</span></p>
+                  ))}
+                  {preview.remaining_unallocated > 0 && (
+                    <p className="text-rose-600 font-semibold text-xs">Sisa {fmt(preview.remaining_unallocated)} tidak dapat dialokasikan</p>
+                  )}
+                </div>
+              )}
+            </form>
+          );
+        })()}
+      </Modal>
     </div>
   );
 }
