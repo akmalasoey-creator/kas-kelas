@@ -4,9 +4,9 @@ import { useToast, Modal, PageHeader, compareNim } from '../components/ui';
 import { FileBarChart, Grid3x3, Download, Trash2, Plus, Printer, CreditCard, Loader2 } from 'lucide-react';
 
 const STATUS_STYLE = {
-  paid:    { cls: 'bg-emerald-100 text-emerald-700 ring-emerald-200', label: 'Lunas' },
-  partial: { cls: 'bg-amber-100 text-amber-700 ring-amber-200', label: 'Cicilan' },
-  unpaid:  { cls: 'bg-rose-100 text-rose-700 ring-rose-200', label: 'Belum Bayar' },
+  paid:    { cls: 'bg-emerald-100 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30', label: 'Lunas' },
+  partial: { cls: 'bg-amber-100 text-amber-700 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30', label: 'Cicilan' },
+  unpaid:  { cls: 'bg-rose-100 text-rose-700 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30', label: 'Belum Bayar' },
 };
 
 export default function BillsPage() {
@@ -254,51 +254,51 @@ export default function BillsPage() {
     toast('Daftar tagihan diekspor ke CSV');
   };
 
-  if (loading) return <p className="text-sm text-slate-500">Memuat tagihan...</p>;
+  if (loading) return <p className="text-sm text-slate-500 dark:text-slate-400">Memuat tagihan...</p>;
 
   // ===== TAB DAFTAR =====
   const ListTable = (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-x-auto">
       <table className="w-full min-w-[48rem] text-sm">
         <thead>
-          <tr className="border-b border-slate-100">
-            <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Mahasiswa</th>
-            <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500">NIM</th>
-            <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Periode</th>
-            <th className="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Tagihan</th>
-            <th className="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Terbayar</th>
-            <th className="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Sisa</th>
-            <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Status</th>
-            <th className="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Aksi</th>
+          <tr className="border-b border-slate-100 dark:border-slate-800">
+            <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mahasiswa</th>
+            <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">NIM</th>
+            <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Periode</th>
+            <th className="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tagihan</th>
+            <th className="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Terbayar</th>
+            <th className="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sisa</th>
+            <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status</th>
+            <th className="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Aksi</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-50">
+        <tbody className="divide-y divide-slate-50 dark:divide-slate-800/80">
           {bills.map((b) => (
             <tr key={b.id} className="table-row">
-              <td className="px-4 py-3.5 font-semibold text-slate-900">{b.student_name || '-'}</td>
-              <td className="px-4 py-3.5 font-mono text-xs text-slate-500">{b.student_nim || '-'}</td>
-              <td className="px-4 py-3.5 text-slate-600">{b.period}</td>
+              <td className="px-4 py-3.5 font-semibold text-slate-900 dark:text-slate-100">{b.student_name || '-'}</td>
+              <td className="px-4 py-3.5 font-mono text-xs text-slate-500 dark:text-slate-400">{b.student_nim || '-'}</td>
+              <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">{b.period}</td>
               <td className="px-4 py-3.5 text-right">
                 {editing && editing.id === b.id ? (
                   <div className="flex items-center justify-end gap-1.5">
                     <input
                       type="number" min="0" value={editing.value}
                       onChange={(e) => setEditing({ ...editing, value: e.target.value })}
-                      className="w-28 border border-indigo-300 rounded-lg px-2.5 py-1.5 text-right text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-28 border border-indigo-300 dark:border-indigo-500 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg px-2.5 py-1.5 text-right text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                       autoFocus
                     />
                     <button onClick={() => saveEdit(b)} className="text-xs font-semibold px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors">Simpan</button>
-                    <button onClick={() => setEditing(null)} className="text-xs font-semibold px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">Batal</button>
+                    <button onClick={() => setEditing(null)} className="text-xs font-semibold px-3 py-1.5 border border-slate-200 dark:border-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">Batal</button>
                   </div>
                 ) : (
                   <span className="flex items-center justify-end gap-2">
-                    <span className="font-medium text-slate-900">{fmt(b.amount_due)}</span>
-                    <button onClick={() => startEdit(b)} className="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Edit</button>
+                    <span className="font-medium text-slate-900 dark:text-slate-100">{fmt(b.amount_due)}</span>
+                    <button onClick={() => startEdit(b)} className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300">Edit</button>
                   </span>
                 )}
               </td>
-              <td className="px-4 py-3.5 text-right text-emerald-600 font-medium">{fmt(b.amount_paid)}</td>
-              <td className="px-4 py-3.5 text-right text-slate-600 font-medium">{fmt(Math.max(0, b.amount_due - b.amount_paid))}</td>
+              <td className="px-4 py-3.5 text-right text-emerald-600 dark:text-emerald-400 font-medium">{fmt(b.amount_paid)}</td>
+              <td className="px-4 py-3.5 text-right text-slate-600 dark:text-slate-300 font-medium">{fmt(Math.max(0, b.amount_due - b.amount_paid))}</td>
               <td className="px-4 py-3.5">
                 <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ring-1 ring-inset ${STATUS_STYLE[b.status]?.cls || STATUS_STYLE.unpaid.cls}`}>
                   {STATUS_STYLE[b.status]?.label || b.status}
@@ -307,7 +307,7 @@ export default function BillsPage() {
               <td className="px-4 py-3.5 text-right">
                 {b.status !== 'paid' && (
                   <button onClick={() => openPay(b)}
-                    className="text-xs font-semibold px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg transition-colors">
+                    className="text-xs font-semibold px-3 py-1.5 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 rounded-lg transition-colors">
                     Cicil
                   </button>
                 )}
@@ -338,14 +338,14 @@ export default function BillsPage() {
     : matrix.rows;
 
   const MatrixTable = (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
-      <div className="p-4 text-xs text-slate-500 flex items-center justify-between flex-wrap gap-3 no-print">
-        <span className="text-slate-500">Klik sel yang sudah punya tagihan untuk membuka cicilan. Sel kosong = belum dibuat.</span>
+    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-x-auto">
+      <div className="p-4 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between flex-wrap gap-3 no-print">
+        <span className="text-slate-500 dark:text-slate-400">Klik sel yang sudah punya tagihan untuk membuka cicilan. Sel kosong = belum dibuat.</span>
         <div className="flex items-center gap-2">
           <select
             value={matrixStatus}
             onChange={(e) => setMatrixStatus(e.target.value)}
-            className="border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           >
             <option value="">Semua Status</option>
             <option value="unpaid">Belum Bayar</option>
@@ -355,7 +355,7 @@ export default function BillsPage() {
           <button
             onClick={exportMatrixCsv}
             disabled={!matrix.rows.length}
-            className="px-4 py-2 text-xs font-semibold bg-slate-800 text-white rounded-lg hover:bg-slate-700 disabled:opacity-40 transition-colors"
+            className="px-4 py-2 text-xs font-semibold bg-slate-800 dark:bg-slate-700 text-white rounded-lg hover:bg-slate-700 dark:hover:bg-slate-600 disabled:opacity-40 transition-colors"
           >
             <Download size={13} className="inline mr-1.5" />Export CSV
           </button>
@@ -366,25 +366,25 @@ export default function BillsPage() {
       ) : (
         <table className="w-full min-w-[40rem] text-sm">
           <thead>
-            <tr className="border-b border-slate-100 sticky top-0 bg-white z-10">
-              <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 min-w-[10rem]">Mahasiswa</th>
-              <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500">NIM</th>
+            <tr className="border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+              <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 min-w-[10rem]">Mahasiswa</th>
+              <th className="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">NIM</th>
               {matrix.periods.map((p) => (
-                <th key={p} className="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500 min-w-[7rem]">
+                <th key={p} className="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 min-w-[7rem]">
                   {p}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-slate-50 dark:divide-slate-800/80">
             {visibleRows.map((row) => (
               <tr key={row.student_id} className="table-row">
-                <td className="px-4 py-3.5 font-semibold text-slate-900">{row.name || '-'}</td>
-                <td className="px-4 py-3.5 font-mono text-xs text-slate-500">{row.nim || '-'}</td>
+                <td className="px-4 py-3.5 font-semibold text-slate-900 dark:text-slate-100">{row.name || '-'}</td>
+                <td className="px-4 py-3.5 font-mono text-xs text-slate-500 dark:text-slate-400">{row.nim || '-'}</td>
                 {matrix.periods.map((p) => {
                   const cell = row.cells[p];
                   if (!cell) {
-                    return <td key={p} className="px-4 py-3.5 text-right text-slate-300">—</td>;
+                    return <td key={p} className="px-4 py-3.5 text-right text-slate-300 dark:text-slate-600">—</td>;
                   }
                   const remaining = Math.max(0, cell.amount_due - cell.amount_paid);
                   return (
@@ -423,16 +423,16 @@ export default function BillsPage() {
   return (
     <div className="space-y-5 animate-card-in">
       <PageHeader title="Tagihan Iuran" subtitle={`${bills.length} tagihan tercatat`}>
-        <div className="flex gap-1 bg-slate-100 rounded-xl p-1">
+        <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
           <button
             onClick={() => setTab('list')}
-            className={`flex items-center gap-2 px-4 py-1.5 text-sm rounded-lg transition-all ${tab === 'list' ? 'bg-white shadow-md text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-700'}`}
+            className={`flex items-center gap-2 px-4 py-1.5 text-sm rounded-lg transition-all ${tab === 'list' ? 'bg-white dark:bg-slate-900 shadow-md text-slate-900 dark:text-white font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
           >
             <FileBarChart size={15} /> Daftar
           </button>
           <button
             onClick={() => setTab('matrix')}
-            className={`flex items-center gap-2 px-4 py-1.5 text-sm rounded-lg transition-all ${tab === 'matrix' ? 'bg-white shadow-md text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-700'}`}
+            className={`flex items-center gap-2 px-4 py-1.5 text-sm rounded-lg transition-all ${tab === 'matrix' ? 'bg-white dark:bg-slate-900 shadow-md text-slate-900 dark:text-white font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
           >
             <Grid3x3 size={15} /> Matriks
           </button>
@@ -440,11 +440,11 @@ export default function BillsPage() {
       </PageHeader>
 
       {/* Toolbar */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 no-print">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 no-print">
         <select
           value={period}
           onChange={(e) => setPeriod(e.target.value)}
-          className="border border-slate-200 rounded-xl px-4 py-2.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all w-full sm:w-auto"
+          className="border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all w-full sm:w-auto"
         >
           <option value="">Semua Periode</option>
           {activePeriods.map((p) => <option key={p} value={p}>{p}</option>)}
@@ -501,7 +501,7 @@ export default function BillsPage() {
               type="button"
               onClick={closePay}
               disabled={payBusy}
-              className="px-4 py-2.5 border border-slate-200 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-50 disabled:opacity-50 transition-all"
+              className="px-4 py-2.5 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 transition-all"
             >
               Batal
             </button>
@@ -531,25 +531,25 @@ export default function BillsPage() {
           const remaining = Math.max(0, due - paid);
           return (
             <form id="bill-pay-form" onSubmit={doPay} className="space-y-4">
-              <div className="bg-slate-50 rounded-xl p-3.5 grid grid-cols-3 gap-2 text-xs">
+              <div className="bg-slate-50 dark:bg-slate-800/80 rounded-xl p-3.5 grid grid-cols-3 gap-2 text-xs">
                 <div>
                   <p className="text-slate-400 font-medium">Periode</p>
-                  <p className="font-bold text-slate-800 mt-0.5">{paying.period}</p>
+                  <p className="font-bold text-slate-800 dark:text-slate-100 mt-0.5">{paying.period}</p>
                 </div>
                 <div>
                   <p className="text-slate-400 font-medium">Sudah Bayar</p>
-                  <p className="font-bold text-emerald-600 mt-0.5">{fmt(paid)}</p>
+                  <p className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{fmt(paid)}</p>
                 </div>
                 <div>
                   <p className="text-slate-400 font-medium">Sisa Tagihan</p>
-                  <p className="font-bold text-rose-600 mt-0.5">{fmt(remaining)}</p>
+                  <p className="font-bold text-rose-600 dark:text-rose-400 mt-0.5">{fmt(remaining)}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="block">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Nominal cicilan</span>
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Nominal cicilan</span>
                     {remaining > 0 && (
                       <button
                         type="button"
@@ -557,7 +557,7 @@ export default function BillsPage() {
                           setPaying({ ...paying, amount: String(remaining) });
                           setPreview(null);
                         }}
-                        className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800"
+                        className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300"
                       >
                         Lunasi ({fmt(remaining)})
                       </button>
@@ -573,40 +573,40 @@ export default function BillsPage() {
                       setPaying({ ...paying, amount: e.target.value });
                       setPreview(null);
                     }}
-                    className="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                    className="mt-1.5 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tanggal</span>
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tanggal</span>
                   <input
                     type="date"
                     required
                     value={paying.date || ''}
                     onChange={(e) => setPaying({ ...paying, date: e.target.value })}
-                    className="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                    className="mt-1.5 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
                   />
                 </label>
               </div>
 
               <label className="block">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Keterangan (opsional)</span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Keterangan (opsional)</span>
                 <input
                   type="text"
                   placeholder="Contoh: Transfer BCA / Tunai"
                   value={paying.description || ''}
                   onChange={(e) => setPaying({ ...paying, description: e.target.value })}
-                  className="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                  className="mt-1.5 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
                 />
               </label>
 
               {preview && (
-                <div className="bg-slate-50 rounded-xl p-3.5 text-sm space-y-1.5 border border-slate-200/70">
-                  <p className="font-bold text-slate-700 text-xs uppercase tracking-wider">Pratinjau alokasi</p>
+                <div className="bg-slate-50 dark:bg-slate-800/80 rounded-xl p-3.5 text-sm space-y-1.5 border border-slate-200/70 dark:border-slate-700">
+                  <p className="font-bold text-slate-700 dark:text-slate-200 text-xs uppercase tracking-wider">Pratinjau alokasi</p>
                   {preview.allocations.map((a, i) => (
-                    <p key={i} className="text-slate-600 text-xs">• {a.period}: <span className="font-semibold text-slate-900">{fmt(a.amount)}</span></p>
+                    <p key={i} className="text-slate-600 dark:text-slate-300 text-xs">• {a.period}: <span className="font-semibold text-slate-900 dark:text-white">{fmt(a.amount)}</span></p>
                   ))}
                   {preview.remaining_unallocated > 0 && (
-                    <p className="text-rose-600 font-semibold text-xs">Sisa {fmt(preview.remaining_unallocated)} tidak dapat dialokasikan</p>
+                    <p className="text-rose-600 dark:text-rose-400 font-semibold text-xs">Sisa {fmt(preview.remaining_unallocated)} tidak dapat dialokasikan</p>
                   )}
                 </div>
               )}

@@ -65,10 +65,10 @@ export function PwaManager() {
       )}
 
       {waitingWorker && (
-        <div className="fixed bottom-4 right-4 z-50 bg-white border border-slate-200 rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3 max-w-xs no-print animate-card-in">
-          <div className="text-xs text-slate-700">
-            <p className="font-bold text-slate-900">Pembaruan tersedia</p>
-            <p className="text-slate-500">Muat ulang untuk versi terbaru.</p>
+        <div className="fixed bottom-4 right-4 z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3 max-w-xs no-print animate-card-in">
+          <div className="text-xs text-slate-700 dark:text-slate-200">
+            <p className="font-bold text-slate-900 dark:text-white">Pembaruan tersedia</p>
+            <p className="text-slate-500 dark:text-slate-400">Muat ulang untuk versi terbaru.</p>
           </div>
           <button
             type="button"

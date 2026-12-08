@@ -17,8 +17,8 @@ export default function AppRouter() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="text-sm text-gray-500">Memuat...</div>
+      <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950">
+        <div className="text-sm text-slate-500 dark:text-slate-400">Memuat...</div>
       </div>
     );
   }

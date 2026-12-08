@@ -74,7 +74,7 @@ export default function TransactionsPage({ type }) {
   return (
     <div className="space-y-5 animate-card-in">
       <PageHeader title={title} subtitle={`Total: ${formatRupiah(total)}`}>
-        <button onClick={exportCSV} className="flex items-center gap-2 px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:shadow-md transition-all">
+        <button onClick={exportCSV} className="flex items-center gap-2 px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:shadow-md transition-all">
           <Download size={15} /> Export
         </button>
         {!isIncome && (
@@ -85,34 +85,34 @@ export default function TransactionsPage({ type }) {
       </PageHeader>
 
       {/* Filter */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div>
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Dari Tanggal</label>
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Dari Tanggal</label>
           <input type="date" value={filters.start_date} onChange={(e) => setFilters({ ...filters, start_date: e.target.value })}
-            className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all" />
+            className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sampai Tanggal</label>
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sampai Tanggal</label>
           <input type="date" value={filters.end_date} onChange={(e) => setFilters({ ...filters, end_date: e.target.value })}
-            className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all" />
+            className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kategori</label>
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kategori</label>
           <select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-            className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all">
+            className="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all">
             <option value="">Semua</option>
             {cats.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
         <div className="flex items-end">
-          <button onClick={exportCSV} className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold border border-slate-200 rounded-xl hover:bg-slate-50 hover:shadow-md transition-all text-slate-700">
+          <button onClick={exportCSV} className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 hover:shadow-md transition-all text-slate-700 dark:text-slate-200">
             <Download size={15} /> Unduh CSV
           </button>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-x-auto">
         {loading ? (
           <div className="p-4 space-y-2">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 rounded-xl" />)}</div>
         ) : data?.transactions?.length === 0 ? (
@@ -122,29 +122,29 @@ export default function TransactionsPage({ type }) {
         ) : (
           <table className="w-full min-w-[40rem] text-sm">
             <thead>
-              <tr className="border-b border-slate-100">
-                <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Tanggal</th>
-                <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Kategori</th>
-                <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Keterangan</th>
-                <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Nominal</th>
-                <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Status</th>
-                <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Aksi</th>
+              <tr className="border-b border-slate-100 dark:border-slate-800">
+                <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tanggal</th>
+                <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kategori</th>
+                <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Keterangan</th>
+                <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nominal</th>
+                <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status</th>
+                <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-slate-50 dark:divide-slate-800/80">
               {data?.transactions?.map((t) => (
                 <tr key={t.id} className="table-row">
-                  <td className="px-5 py-3.5 text-slate-600">{formatDate(t.date)}</td>
-                  <td className="px-5 py-3.5 font-medium text-slate-900">{t.category}</td>
-                  <td className="px-5 py-3.5 max-w-[200px] truncate text-slate-600" title={t.description}>{t.description || '-'}</td>
-                  <td className={`px-5 py-3.5 text-right font-bold ${isIncome ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300">{formatDate(t.date)}</td>
+                  <td className="px-5 py-3.5 font-medium text-slate-900 dark:text-slate-100">{t.category}</td>
+                  <td className="px-5 py-3.5 max-w-[200px] truncate text-slate-600 dark:text-slate-300" title={t.description}>{t.description || '-'}</td>
+                  <td className={`px-5 py-3.5 text-right font-bold ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                     {isIncome ? '+' : '-'} {formatRupiah(t.amount)}
                   </td>
                   <td className="px-5 py-3.5"><Badge status={t.status} /></td>
                   <td className="px-5 py-3.5 text-right">
                     {t.status === 'valid' && (
                       <button onClick={() => setConfirm({ id: t.id, reason: '' })}
-                        className="text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-lg px-2.5 py-1.5 transition-colors">
+                        className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg px-2.5 py-1.5 transition-colors">
                         Batalkan
                       </button>
                     )}
@@ -158,32 +158,32 @@ export default function TransactionsPage({ type }) {
 
       <Modal open={showForm} onClose={() => setShowForm(false)} title="Tambah Pengeluaran" footer={
         <>
-          <button onClick={() => setShowForm(false)} className="px-4 py-2.5 text-sm font-medium border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">Batal</button>
+          <button onClick={() => setShowForm(false)} className="px-4 py-2.5 text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">Batal</button>
           <button onClick={handleCreate} className="px-4 py-2.5 text-sm font-semibold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors">Simpan</button>
         </>
       }>
         <form onSubmit={handleCreate} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tanggal</label>
+            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tanggal</label>
             <input type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })}
-              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400" />
+              className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400" />
           </div>
           <div>
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kategori</label>
+            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kategori</label>
             <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400">
+              className="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400">
               {cats.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Nominal (Rp)</label>
+            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Nominal (Rp)</label>
             <input type="number" min="1" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })}
-              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400" placeholder="50000" />
+              className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400" placeholder="50000" />
           </div>
           <div>
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Keterangan</label>
+            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Keterangan</label>
             <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows="2"
-              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400" placeholder="Keterangan opsional" />
+              className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl px-3.5 py-2.5 text-sm mt-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400" placeholder="Keterangan opsional" />
           </div>
         </form>
       </Modal>
@@ -195,9 +195,9 @@ export default function TransactionsPage({ type }) {
         title="Batalkan Transaksi"
         message={
           <div className="space-y-2.5">
-            <p className="text-slate-600 text-sm">Masukkan alasan pembatalan:</p>
+            <p className="text-slate-600 dark:text-slate-300 text-sm">Masukkan alasan pembatalan:</p>
             <input type="text" value={confirm?.reason || ''} onChange={(e) => setConfirm({ ...confirm, reason: e.target.value })}
-              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400" placeholder="Alasan..." />
+              className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400" placeholder="Alasan..." />
           </div>
         }
         confirmLabel="Batalkan"

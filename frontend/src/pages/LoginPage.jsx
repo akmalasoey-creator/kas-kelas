@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Wallet, Loader2, User, Lock, Sparkles, ChevronRight } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { Wallet, Loader2, User, Lock, Sparkles, ChevronRight, Sun, Moon } from 'lucide-react';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -10,6 +11,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { login } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -32,7 +34,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-scene min-h-screen w-full relative overflow-hidden flex items-center justify-center p-4 bg-gradient-to-br from-sky-50 via-indigo-50 to-teal-50">
+    <div className="login-scene min-h-screen w-full relative overflow-hidden flex items-center justify-center p-4 bg-gradient-to-br from-sky-50 via-indigo-50 to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950 transition-colors duration-300">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+        title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+        className="fixed top-4 right-4 z-20 p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-amber-300 hover:bg-white dark:hover:bg-slate-800 shadow-sm transition-colors"
+      >
+        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+      </button>
       {/* ===== Ambient background layers ===== */}
       {/* Aurora blobs — pastel lembut untuk bg terang */}
       <div className="absolute -top-32 -left-20 w-[32rem] h-[32rem] rounded-full blur-3xl opacity-50 pointer-events-none animate-aurora-a"
@@ -63,7 +74,7 @@ export default function LoginPage() {
         <div className="absolute inset-0 rounded-none blur-2xl opacity-40 pointer-events-none"
           style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.25) 0%, rgba(45,212,191,0.25) 100%)' }} />
 
-        <div className="relative bg-white/90 backdrop-blur-xl border border-white/60 rounded-none shadow-2xl overflow-hidden">
+        <div className="relative bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-white/60 dark:border-slate-800 rounded-none shadow-2xl overflow-hidden">
           {/* Top accent line */}
           <div className="h-px w-full bg-gradient-to-r from-transparent via-indigo-400/80 to-transparent" />
 
@@ -86,12 +97,12 @@ export default function LoginPage() {
                   CASA
                 </span>
               </h1>
-              <p className="mt-1.5 text-sm text-slate-500">Sistem Kas Kelas Digital</p>
+              <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Sistem Kas Kelas Digital</p>
             </div>
 
             {/* Error */}
             {error && (
-              <div className="mb-5 flex items-start gap-2 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2.5 animate-shake">
+              <div className="mb-5 flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 rounded-lg px-3 py-2.5 animate-shake">
                 <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -100,9 +111,9 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Username */}
               <label className="block group">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500">Username</span>
+                <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">Username</span>
                 <div className="relative mt-2">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 group-focus-within:text-indigo-500 transition-colors pointer-events-none">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 group-focus-within:text-indigo-500 dark:group-focus-within:text-indigo-400 transition-colors pointer-events-none">
                     <User size={16} />
                   </div>
                   <input
@@ -112,8 +123,8 @@ export default function LoginPage() {
                     required
                     autoComplete="username"
                     placeholder="super_admin"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm text-slate-900 placeholder:text-slate-400
-                      focus:outline-none focus:border-indigo-400 focus:bg-white
+                    className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500
+                      focus:outline-none focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-800
                       focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200"
                   />
                 </div>
@@ -121,9 +132,9 @@ export default function LoginPage() {
 
               {/* Password */}
               <label className="block group">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500">Password</span>
+                <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">Password</span>
                 <div className="relative mt-2">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 group-focus-within:text-indigo-500 transition-colors pointer-events-none">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 group-focus-within:text-indigo-500 dark:group-focus-within:text-indigo-400 transition-colors pointer-events-none">
                     <Lock size={16} />
                   </div>
                   <input
@@ -133,8 +144,8 @@ export default function LoginPage() {
                     required
                     autoComplete="current-password"
                     placeholder="••••••••"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm text-slate-900 placeholder:text-slate-400
-                      focus:outline-none focus:border-indigo-400 focus:bg-white
+                    className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500
+                      focus:outline-none focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-800
                       focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200"
                   />
                 </div>
@@ -168,7 +179,7 @@ export default function LoginPage() {
             </form>
 
             {/* Footer */}
-            <div className="mt-8 pt-6 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+            <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5">
                 <Wallet size={12} className="text-teal-500" />
                 Internal use only
